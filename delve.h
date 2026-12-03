@@ -74,6 +74,12 @@ typedef struct {
   unsigned char regen, poison, psave, mres, surprise, portrait, undead;
 } MonRec;                                    /* 61 bytes */
 void mon_get(unsigned char idx, MonRec *m);  /* main.c, from extended memory */
+/* a monster's description (up to 63 chars + NUL, "" if none): town.c's gallery fetches it
+ * itself via xmem_read(a_bank[DESC_ASSET], a_off[DESC_ASSET] + idx * 64u, 64), then XBUF —
+ * DESC_ASSET must match main.c's asset enum's A_DESC (6) */
+#define DESC_ASSET 6
+extern unsigned char a_bank[];
+extern unsigned a_off[];
 
 /* Dragons are rolled on their own table (type, hit dice, age); see main.c. */
 #define DRAGON 255

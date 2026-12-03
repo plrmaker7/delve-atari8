@@ -30,7 +30,7 @@ assert STUB + len(stub) <= DIRADDR, 'xexstub.bin runs into the directory'
 prog = open(xex_p, 'rb').read()
 assert prog[:2] == b'\xff\xff'
 parts = [open(xex_p + '.%d' % i, 'rb').read() for i in (1, 2, 3, 4, 5)]
-for name in ('monsters.bin', 'title.bin'):
+for name in ('monsters.bin', 'descs.bin', 'title.bin'):
     parts.append(open('%s/%s' % (gen, name), 'rb').read())
 portraits = open('%s/portraits.bin' % gen, 'rb').read()
 assert len(portraits) % PORT == 0

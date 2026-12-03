@@ -23,6 +23,29 @@
 #pragma bss-name ("OV3BSS")
 #include "gen/gen_tables.h"
 
+/* --- monster gallery: mark a monster index (0-102) or MONSTER_COUNT+dragon-colour (103-108)
+ * as seen, in a bitmap at sector 509 (town.c's gallery reads it back; same manual-layout +
+ * checksum convention as the save and top-heroes sectors). */
+#define SEEN_SECTOR 509
+static unsigned char seen_sum(void) {
+  unsigned char i, t = 0x5A;
+  for (i = 0; i < 127; i++) t += XBUF[i];
+  return t;
+}
+static void mark_seen(unsigned char idx) {
+  unsigned char byte = idx >> 3, bit = 1 << (idx & 7);
+  if (xex_mode) return;   /* delve.xex has no disk to save to */
+  if (disk_read(SEEN_SECTOR) != 1 || memcmp(XBUF, "DLSM", 4) || XBUF[127] != seen_sum()) {
+    memset(XBUF, 0, 128);
+    memcpy(XBUF, "DLSM", 4);
+    XBUF[4] = 1;
+  }
+  if (XBUF[8 + byte] & bit) return;   /* already known: skip the write */
+  XBUF[8 + byte] |= bit;
+  XBUF[127] = seen_sum();
+  disk_write(SEEN_SECTOR);
+}
+
 #define REACH 2
 static Contents *c;
 static MonRec fr[2];
@@ -579,8 +602,8 @@ unsigned char combat_run(unsigned char room) {
   blessed = helpless = weakness = str_loss = turned = backstab = images = shooting = 0;
   for (g = 0; g < nf; g++) {
     gr = G(g);
-    if (gr->id == DRAGON) dragon_rec(gr->dtype, gr->dhd, gr->dage, &fr[g]);
-    else mon_get(gr->id, &fr[g]);
+    if (gr->id == DRAGON) { dragon_rec(gr->dtype, gr->dhd, gr->dage, &fr[g]); mark_seen(MONSTER_COUNT + gr->dtype); }
+    else { mon_get(gr->id, &fr[g]); mark_seen(gr->id); }
     memcpy(maxhp[g], gr->hp, GMAX);
     start_count[g] = gr->count;
     lost_one[g] = first_ck[g] = half_ck[g] = 0;

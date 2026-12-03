@@ -4,6 +4,9 @@
   monsters.bin   64-byte records, one per MONSTERS[] entry of delve_monsters.cpp, with the
                  attack lines and specials already parsed (the board does this at run time
                  in delve_combat.cpp read_foe(); the same rules are applied here)
+  descs.bin      DESC_WIDTH-byte strings, one per MONSTERS[] entry: its attack line plus its
+                 "special" column verbatim (word-truncated), for the monster gallery —
+                 DESC_WIDTH must match town.c's DESC_WIDTH
   portraits.bin  110 portraits, 48x160 GTIA mode 9 (3840 bytes each): the 4 heroes
                  (delve_portraits.cpp), the monsters with a picture on the SD card, and the
                  six dragon colours
@@ -19,6 +22,8 @@ import os, re, struct, subprocess, sys, tempfile, zlib
 ROOT, OUT = sys.argv[1], sys.argv[2]
 PREV = sys.argv[3] if len(sys.argv) > 3 else None
 FW = os.path.join(ROOT, 'firmware/src')
+DESC_WIDTH = 144   # must match town.c's DESC_WIDTH; longest attacks+special today is 134 chars
+                   # (103 * DESC_WIDTH must stay under 16 KB: descs.bin loads as one bank)
 
 # --- image conversion (as before) ------------------------------------------------------------
 W, H = 48, 160
@@ -212,6 +217,7 @@ for h in ['fighter', 'cleric', 'thief', 'mage']:
     portraits.append((h, convert(*sources[-1])))
 
 recs = b''
+descs = b''
 for m in MON:
     name = m['name'].split(' (')[0]
     hd = 0 if has(m['hd'], 'hp') or not re.match(r'\d', m['hd']) else int(re.match(r'\d+', m['hd']).group())
@@ -271,6 +277,11 @@ for m in MON:
     if ac < 0:  # bulette: -2 [21] etc. are in brackets, so ac is ascending already
         pass
     recs += rec.ljust(64, b'\0')
+    desc = m['attacks'] + ('. ' + sp if sp else '.')
+    if len(desc) > DESC_WIDTH - 1:
+        cut = desc.rfind(' ', 0, DESC_WIDTH - 1)
+        desc = desc[:cut if cut > 0 else DESC_WIDTH - 1]
+    descs += desc.encode().ljust(DESC_WIDTH, b'\0')
 DRAGON_PORTRAIT = len(portraits)
 for c in DRAGON_COLORS:
     sources.append(jpg_lum(os.path.join(ROOT, 'sdcard/portraits', c + '_dragon.jpg'), tmp))
@@ -279,6 +290,7 @@ assert len(portraits) == 110, len(portraits)
 
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'monsters.bin'), 'wb').write(recs)
+open(os.path.join(OUT, 'descs.bin'), 'wb').write(descs)
 open(os.path.join(OUT, 'portraits.bin'), 'wb').write(b''.join(pack(q) for _, q in portraits))
 # panels: each portrait's source cropped to the panel's shape (32 pixels of 4 hi-res = 128
 # wide by 88 lines), keeping the top of the picture where the faces are; then the rooms

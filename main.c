@@ -71,12 +71,15 @@ void hero_rest(void) {
 
 /* --- monsters and dragons -------------------------------------------------------------- */
 unsigned char nbanks;
-/* where each asset sits in extended memory (filled by load_assets) */
-enum { A_OV1, A_OV2, A_OV3, A_OV4, A_OV5, A_MON, A_TITLE, A_PORT, A_LOW, A_PANEL };
-#define NDIR 10
-#define NASSET 7
-static unsigned char a_bank[NASSET];
-static unsigned a_off[NASSET];
+/* where each asset sits in extended memory (filled by load_assets); A_DESC must stay 6 to
+ * match delve.h's DESC_ASSET (town.c's gallery reads descs.bin itself via a_bank[]/a_off[],
+ * since xmem_read is already resident/exported but these arrays weren't, keeping the fetch
+ * code out of the already-tight resident region) */
+enum { A_OV1, A_OV2, A_OV3, A_OV4, A_OV5, A_MON, A_DESC, A_TITLE, A_PORT, A_LOW, A_PANEL };
+#define NDIR 11
+#define NASSET 8
+unsigned char a_bank[NASSET];
+unsigned a_off[NASSET];
 void mon_get(unsigned char idx, MonRec *m) {
   xmem_read(a_bank[A_MON], a_off[A_MON] + idx * 64u, sizeof(MonRec));
   memcpy(m, XBUF, sizeof(MonRec));

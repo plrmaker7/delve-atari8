@@ -9,6 +9,7 @@
 #pragma rodata-name ("OV1RODATA")
 #pragma data-name ("OV1DATA")
 #pragma bss-name ("OV1BSS")
+#include "gen/gen_tables.h"
 
 #define POTION_MAX 5
 static const unsigned POTION_GP[2] = { 100, 300 };
@@ -92,6 +93,118 @@ static void show_hiscores(void) {
   prompt("");
 }
 
+/* --- monster gallery: sector 509's "seen" bitmap, set by combat.c's mark_seen -------------- */
+#define SEEN_SECTOR 509
+#define SEEN_TOTAL (MONSTER_COUNT + 6)   /* 103 monsters + 6 dragon colours */
+#define GPAGE 9
+static unsigned char seen[(SEEN_TOTAL + 7) / 8];
+static const char *const DRAGON_DESC[6] = {
+  "Breathes a line of acid.",
+  "Breathes a bolt of lightning.",
+  "Breathes a cloud of poisonous gas.",
+  "Breathes a cone of fire.",
+  "Breathes a cone of cold.",
+  "Breathes a cloud of weakening gas.",
+};
+
+static unsigned char sm_sum(void) {
+  unsigned char i, t = 0x5A;
+  for (i = 0; i < 127; i++) t += XBUF[i];
+  return t;
+}
+static void seen_load(void) {
+  memset(seen, 0, sizeof(seen));
+  if (disk_read(SEEN_SECTOR) != 1 || memcmp(XBUF, "DLSM", 4) || XBUF[127] != sm_sum()) return;
+  memcpy(seen, XBUF + 8, sizeof(seen));
+}
+static unsigned char is_seen(unsigned char idx) { return seen[idx >> 3] & (1 << (idx & 7)); }
+
+static void gallery_name(unsigned char idx) {
+  MonRec m;
+  if (idx < MONSTER_COUNT) { mon_get(idx, &m); ls(m.name); }
+  else { ls(DRAGON_COLOR[idx - MONSTER_COUNT]); ls(" Dragon"); }
+}
+
+#define DESC_WIDTH 144   /* must match mkassets.py's DESC_WIDTH */
+static void show_monster(unsigned char idx) {
+  MonRec m;
+  char desc[DESC_WIDTH];
+  if (idx < MONSTER_COUNT) {
+    mon_get(idx, &m);
+    xmem_read(a_bank[DESC_ASSET], a_off[DESC_ASSET] + idx * (unsigned)DESC_WIDTH, DESC_WIDTH);
+    memcpy(desc, XBUF, DESC_WIDTH);
+  } else {
+    unsigned char c = idx - MONSTER_COUNT;
+    dragon_rec(c, DRAGON_HD[c], 4, &m);
+    strcpy(desc, DRAGON_DESC[c]);
+  }
+  if (m.portrait != 255) {
+    gfx_portrait(m.portrait, m.name, "", "Press any key.");
+    cgetc();
+    gfx_end();
+  }
+  clrscr();
+  at(2, 0, m.name);
+  rule(1);
+  lb[0] = 0;
+  ls("AC "); ln(m.ac); ls("   HD "); ln(m.hd);
+  if (m.hd_mod > 0) { ls("+"); ln(m.hd_mod); } else if (m.hd_mod < 0) ln(m.hd_mod);
+  at(2, 3, lb);
+  if (desc[0]) print_wrapped(5, desc);
+  wait_key();
+}
+
+static void show_gallery(void) {
+  unsigned char page = 0, total, n, i, j, k, idx[GPAGE];
+  char allowed[16];
+  seen_load();
+  total = 0;
+  for (i = 0; i < SEEN_TOTAL; i++) if (is_seen(i)) total++;
+  if (!total) {
+    clrscr();
+    at(2, 0, "MONSTER GALLERY");
+    rule(1);
+    at(2, 3, "No monsters encountered yet.");
+    prompt("Press any key.");
+    cgetc();
+    prompt("");
+    return;
+  }
+  for (;;) {
+    clrscr();
+    at(2, 0, "MONSTER GALLERY");
+    rule(1);
+    n = 0; j = 0;
+    for (i = 0; i < SEEN_TOTAL && n < GPAGE; i++) {
+      if (!is_seen(i)) continue;
+      if (j++ < page * GPAGE) continue;
+      idx[n] = i;
+      lb[0] = 0;
+      ln(n + 1); ls(") ");
+      gallery_name(i);
+      at(1, 2 + n, lb);
+      n++;
+    }
+    memcpy(allowed, "123456789", n);
+    allowed[n] = 0;
+    strcat(allowed, "X");
+    if (page > 0) strcat(allowed, "P");
+    if ((unsigned)(page + 1) * GPAGE < total) strcat(allowed, "N");
+    lb[0] = 0;
+    ls("Page "); ln(page + 1); ls("  X)exit");
+    if (page > 0) ls("  P)rev");
+    if ((unsigned)(page + 1) * GPAGE < total) ls("  N)ext");
+    prompt(lb);
+    lb[0] = 0;
+    k = key(allowed);
+    prompt("");
+    if (k == 'X') return;
+    if (k == 'N') { page++; continue; }
+    if (k == 'P') { page--; continue; }
+    show_monster(idx[k - '1']);
+  }
+}
+
 unsigned char town_title(void) {
   static const char *lines[5];
   static char ram[40], cont[40];
@@ -112,13 +225,14 @@ unsigned char town_title(void) {
   lines[1] = have ? cont : xex_mode ? "  (No saving here: use the ATR disk.)" : "";
   lines[2] = "  \xB1 Brannoc, Fighter   \xB3 Quill, Thief";   /* inverse digits */
   lines[3] = "  \xB2 Sister Wyn, Cleric \xB4 Maelis, Mage";
-  lines[4] = "  T)op heroes";
+  lines[4] = "  T)op heroes  G)allery";
   music_on();
   gfx_title("    D E L V E !", lines);
-  k = key(have ? "1234CT" : "1234T");
+  k = key(have ? "1234CTG" : "1234TG");
   music_off();
   gfx_end();
   if (k == 'T') { show_hiscores(); return 0; }
+  if (k == 'G') { show_gallery(); return 0; }
   if (k == 'C') {
     hero = saved;
     hero_rest();

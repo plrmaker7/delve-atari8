@@ -14,7 +14,7 @@ OVERLAYS = town.c dungeon.c level.c map.c combat.c
 # explore.c calls across overlays, so its locals must stay on the (resident) stack: no -Cl
 EXPLORE = explore.o
 
-delve.atr: bootload.bin prog.xex gen/portraits.bin gen/panels.bin mkatr.py
+delve.atr: bootload.bin prog.xex gen/portraits.bin gen/panels.bin gen/descs.bin mkatr.py
 	python3 -I mkatr.py bootload.bin prog.xex gen $@
 
 prog.xex: $(RESIDENT) $(OVERLAYS) $(EXPLORE) detect.inc delve.h delve.cfg gen/gen_tables.h
@@ -23,12 +23,12 @@ prog.xex: $(RESIDENT) $(OVERLAYS) $(EXPLORE) detect.inc delve.h delve.cfg gen/ge
 explore.o: explore.c delve.h gen/gen_tables.h
 	$(CL65) -t atari -O -c -o $@ explore.c
 
-gen/portraits.bin gen/panels.bin gen/gen_tables.h: mkassets.py rooms.py ../firmware/src/delve_monsters.cpp ../firmware/src/delve_rules.cpp
+gen/portraits.bin gen/panels.bin gen/descs.bin gen/gen_tables.h: mkassets.py rooms.py ../firmware/src/delve_monsters.cpp ../firmware/src/delve_rules.cpp
 	python3 -I mkassets.py .. gen
 
 xex: delve.xex
 
-delve.xex: xexstub.bin prog.xex gen/portraits.bin gen/panels.bin mkxex.py delve.cfg
+delve.xex: xexstub.bin prog.xex gen/portraits.bin gen/panels.bin gen/descs.bin mkxex.py delve.cfg
 	python3 -I mkxex.py xexstub.bin prog.xex gen $@
 
 xexstub.bin: xexstub.s xexstub.cfg detect.inc
