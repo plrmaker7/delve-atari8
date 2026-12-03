@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DELVE! — Player's Manual</title>
+<style>
+  @page { size: letter; margin: 0.55in; }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #3a2e22;
+    font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    color: #2b1d10;
+  }
+
+  .page {
+    position: relative;
+    width: 7.9in;
+    min-height: 10.2in;
+    margin: 0.3in auto;
+    padding: 0.55in 0.7in;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(120, 90, 50, 0.10), transparent 45%),
+      radial-gradient(ellipse at 85% 90%, rgba(120, 90, 50, 0.12), transparent 50%),
+      radial-gradient(ellipse at 50% 50%, #f1e4c4, #e6d5ab 92%);
+    border: 1px solid #7a5a32;
+    box-shadow: inset 0 0 0 6px #f1e4c4, inset 0 0 0 7px #8a6a3a, 0 0 18px rgba(0,0,0,0.5);
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  .fleuron { text-align: center; color: #8a4a1e; font-size: 1.3em; letter-spacing: 0.4em; margin: 0.3em 0; }
+
+  h1.title {
+    text-align: center;
+    font-family: 'Copperplate', Georgia, serif;
+    font-variant: small-caps;
+    font-size: 3.4em;
+    letter-spacing: 0.12em;
+    color: #6b1b12;
+    text-shadow: 1px 1px 0 #cbb076;
+    margin: 0.2em 0 0;
+  }
+  .subtitle {
+    text-align: center;
+    font-style: italic;
+    font-size: 1.05em;
+    color: #4a3621;
+    margin: 0.4em 1em 1.2em;
+    line-height: 1.5;
+  }
+  .manual-label {
+    text-align: center;
+    font-variant: small-caps;
+    letter-spacing: 0.3em;
+    color: #5a2e0e;
+    font-size: 1.1em;
+    margin-top: 1.4em;
+  }
+  .cover-frame {
+    margin: 0.4em auto 0.6em;
+    padding: 10px;
+    background: #2b1d10;
+    border: 2px solid #8a6a3a;
+    width: fit-content;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+  }
+  .cover-frame img { display: block; width: 4.6in; image-rendering: pixelated; }
+  .cover-footer {
+    position: absolute;
+    bottom: 0.6in;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 0.95em;
+    color: #4a3621;
+  }
+
+  h2.chapter {
+    text-align: center;
+    font-variant: small-caps;
+    letter-spacing: 0.18em;
+    font-size: 1.7em;
+    color: #6b1b12;
+    border-top: 2px solid #8a4a1e;
+    border-bottom: 2px solid #8a4a1e;
+    padding: 0.25em 0;
+    margin: 0 0 0.7em;
+  }
+  h3.section {
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    font-size: 1.2em;
+    color: #5a2e0e;
+    border-bottom: 1px solid #8a6a3a;
+    margin: 1.1em 0 0.4em;
+  }
+
+  p { line-height: 1.55; margin: 0.6em 0; text-align: justify; }
+  .page > p:first-of-type::first-letter {
+    float: left;
+    font-family: Georgia, serif;
+    font-size: 3.4em;
+    line-height: 0.78;
+    font-weight: bold;
+    padding: 0.03em 0.08em 0 0;
+    color: #6b1b12;
+  }
+
+  dl.cmdlist { margin: 0.5em 0; }
+  dl.cmdlist dt { float: left; clear: left; width: 1.6em; font-weight: bold; color: #6b1b12; font-size: 1.05em; }
+  dl.cmdlist dd { margin: 0 0 0.35em 2.1em; }
+
+  table.classtable { width: 100%; border-collapse: collapse; margin: 0.6em 0 1em; }
+  table.classtable th, table.classtable td { border: 1px solid #8a6a3a; padding: 0.4em 0.6em; vertical-align: top; }
+  table.classtable th { background: rgba(138,74,30,0.15); font-variant: small-caps; letter-spacing: 0.05em; }
+  table.classtable td.name { font-weight: bold; color: #6b1b12; white-space: nowrap; }
+
+  figure.shot {
+    margin: 0.6em auto;
+    text-align: center;
+  }
+  figure.shot img {
+    width: 3.6in;
+    border: 4px solid #2b1d10;
+    outline: 1px solid #8a6a3a;
+    image-rendering: pixelated;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  figure.shot figcaption {
+    font-style: italic;
+    font-size: 0.92em;
+    color: #4a3621;
+    margin-top: 0.35em;
+  }
+  .shots-row { display: flex; gap: 0.4in; justify-content: center; }
+  .shots-row figure.shot img { width: 2.9in; }
+
+  .bestiary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35in 0.4in;
+  }
+  .beast {
+    display: flex;
+    gap: 0.25in;
+    align-items: flex-start;
+    border-bottom: 1px dotted #8a6a3a;
+    padding-bottom: 0.3in;
+  }
+  .beast img {
+    width: 1.1in;
+    height: 1.1in;
+    object-fit: cover;
+    border: 3px solid #2b1d10;
+    outline: 1px solid #8a6a3a;
+    flex: none;
+  }
+  .beast h4 {
+    margin: 0 0 0.15em;
+    font-variant: small-caps;
+    color: #6b1b12;
+    font-size: 1.1em;
+    letter-spacing: 0.03em;
+  }
+  .beast p { margin: 0; text-align: left; font-size: 0.95em; line-height: 1.4; }
+
+  .finale {
+    margin-top: 0.3in;
+    padding: 0.25in;
+    border: 2px double #8a4a1e;
+    background: rgba(107,27,18,0.06);
+  }
+  .finale h4 { margin: 0 0 0.2em; color: #6b1b12; font-variant: small-caps; letter-spacing: 0.05em; }
+
+  ul.tips li { margin: 0.4em 0; line-height: 1.5; }
+
+  .colophon {
+    margin-top: 1.4em;
+    padding-top: 0.6em;
+    border-top: 1px solid #8a6a3a;
+    font-size: 0.9em;
+    color: #4a3621;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  @media screen {
+    body { padding: 0.4in 0; }
+  }
+  @media print {
+    body { background: none; }
+    .page { box-shadow: none; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER -->
+<section class="page">
+  <div class="fleuron">❦ ❦ ❦</div>
+  <h1 class="title">Delve!</h1>
+  <p class="subtitle">Being a True and Complete Account of the Ten Levels Below,<br>
+     Set Down for the Instruction and Caution of Those Who Would Go Down<br>
+     Into the Dark in Search of Gold, Glory, and an Ancient Wyrm's Hoard.</p>
+  <div class="cover-frame">
+    <img src="screenshots/01-title.png" alt="The title screen of Delve!">
+  </div>
+  <p class="manual-label">Player's Manual</p>
+  <div class="cover-footer">
+    <div class="fleuron">❦</div>
+    For the Atari 8-bit Home Computer
+  </div>
+</section>
+
+<!-- PAGE 2: INTRO + REQUIREMENTS -->
+<section class="page">
+  <h2 class="chapter">A Word to the Adventurer</h2>
+  <p>Beneath the town you know so well, where cellar gives way to older stone, a stair
+  descends into dark that no lamplighter has ever touched. Ten levels down it goes, each
+  darker and stranger than the last, and in the deepest of them — so every tavern tale
+  agrees — an ancient red dragon broods upon a hoard that would make a kingdom of a single
+  adventurer, if only that adventurer lived to carry it home.</p>
+  <p>Many have gone down the stair. Fewer have come up again, and of those, most came up
+  with empty hands and a shorter name on the list of the living. You, who hold this manual,
+  are about to become one more line in that tally. Read on, and perhaps yours will be a
+  line worth telling.</p>
+  <h3 class="section">What Thou Shalt Need</h3>
+  <dl class="cmdlist">
+    <dt>⚙</dt><dd>An Atari XL or XE computer with extended memory — a 130XE (128K) at
+      least. With 256K or more, the dungeon's pictures stay in memory instead of being
+      read from the disk as you go; a full 1 MB holds every picture in the game at once.</dd>
+    <dt>💾</dt><dd>A disk drive emulator or SD-card device (SIO2SD, SDrive-MAX, FujiNet,
+      SIO2PC/RespeQt, an Ultimate 1MB/U1MB loader) — or a software emulator such as
+      Altirra or atari800. The disk image is larger than an old 5¼″ floppy will hold.</dd>
+    <dt>✦</dt><dd>Nothing else. No BASIC, no DOS, no joystick — every command in this
+      game is given from the keyboard.</dd>
+  </dl>
+  <p style="font-size:0.92em; font-style:italic;">For an emulator: set the machine type to
+  an XL/XE with 1088K (or a 130XE) and boot <b>delve.atr</b>. If the W, S or D keys seem to
+  do nothing, your emulator believes they are a joystick — turn its keyboard-joystick
+  option off.</p>
+</section>
+
+<!-- PAGE 3: HERO CLASSES -->
+<section class="page">
+  <h2 class="chapter">Thy Companions</h2>
+  <p>Four souls stand ready at the top of the stair, each willing to go down in your
+  stead — for in this town, only one hero answers the call at a time. Choose carefully;
+  the dungeon does not care which of them you send.</p>
+  <table class="classtable">
+    <tr><th>Hero</th><th>Calling</th><th>Arms</th><th>Gift</th></tr>
+    <tr>
+      <td class="name">Brannoc</td><td>Fighter</td><td>Long sword</td>
+      <td>Toughest of the four by far, and the only one who strikes more than once a
+        round against the weaker things of the dark.</td>
+    </tr>
+    <tr>
+      <td class="name">Sister Wyn</td><td>Cleric</td><td>Mace</td>
+      <td>Calls on the light to mend wounds, bless a fight, and turn the restless
+        dead back to their graves.</td>
+    </tr>
+    <tr>
+      <td class="name">Quill</td><td>Thief</td><td>Short sword</td>
+      <td>Quick enough to strike from the shadows for double harm, and light-fingered
+        enough that locked doors rarely stay locked for long.</td>
+    </tr>
+    <tr>
+      <td class="name">Maelis</td><td>Mage</td><td>Staff</td>
+      <td>Frail in a stand-up fight, but commands sleep, webs, fire and lightning —
+        spells that can end a battle before it properly begins.</td>
+    </tr>
+  </table>
+  <p>Whichever you choose, one truth holds for all: a hero has but one life. Fall in the
+  dark, and that hero is gone for good — though the manner of your fall, and how far you
+  got, will be remembered (see <i>Of Heroes Past</i> on the title screen).</p>
+</section>
+
+<!-- PAGE 4: TOWN -->
+<section class="page">
+  <h2 class="chapter">The Town</h2>
+  <p>Between delves, your hero rests above ground, in the one town that still remembers
+  the old stair. Gold carried home from the dark is banked here — and banked gold is what
+  makes a hero stronger, for it counts the same as experience. Spend it wisely before
+  you go down again.</p>
+  <figure class="shot">
+    <img src="screenshots/08-town.png" alt="The town screen">
+    <figcaption>The town: your hero's standing, and the roads open to them.</figcaption>
+  </figure>
+  <dl class="cmdlist">
+    <dt>D</dt><dd><b>Delve</b> — begin a descent, starting on any level you have already
+      reached (use <b>+</b> and <b>−</b> to change it).</dd>
+    <dt>T</dt><dd><b>Temple</b> — potions of Healing (100 gp) and Extra Healing (300 gp).</dd>
+    <dt>S</dt><dd><b>Supplies</b> — torches, six for a single gold piece.</dd>
+    <dt>E</dt><dd><b>Enchanter</b> — strengthen your weapon or armour, up to +3.</dd>
+    <dt>R</dt><dd><b>Rules</b> — toggle wandering monsters and the torch rule, on or off.</dd>
+    <dt>H</dt><dd>Admire your <b>Hero's</b> portrait.</dd>
+    <dt>Q</dt><dd><b>Quit</b> — retire this hero for good, with honour.</dd>
+  </dl>
+  <p style="font-size:0.9em; font-style:italic;">X or Esc leaves the Temple, Supplies,
+  Enchanter and Rules and returns you to the town.</p>
+</section>
+
+<!-- PAGE 5: DUNGEON -->
+<section class="page">
+  <h2 class="chapter">Into the Dungeon</h2>
+  <p>Once below, everything you need is on a single screen: your hero and whatever faces
+  them — a monster, or simply the room itself — at the top; the adventure log at the
+  left, telling what has just happened; a map of the rooms around you at the right (your
+  own room shown hatched, a <b>?</b> marking a way you have not yet explored); and the
+  commands you may give, waiting at the bottom.</p>
+  <div class="shots-row">
+    <figure class="shot">
+      <img src="screenshots/04-fountain.png" alt="A fountain room">
+      <figcaption>A room with something to find.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/07-map.png" alt="The dungeon map">
+      <figcaption>The map — your room hatched, the unknown marked with a ?</figcaption>
+    </figure>
+  </div>
+  <p>A room's picture always looks north, exactly as the map does: its doorways lie on
+  the back wall to the north, to the left (west), to the right (east), and at your very
+  feet (south).</p>
+  <dl class="cmdlist">
+    <dt>N E S W</dt><dd>Walk through a door in that direction.</dd>
+    <dt>M</dt><dd>Study the <b>Map</b> of the level.</dd>
+    <dt>H</dt><dd>Your <b>Hero's</b> portrait and condition.</dd>
+    <dt>R</dt><dd><b>Rest</b> a turn, mending a little (1d3 hp).</dd>
+    <dt>P</dt><dd>Drink a <b>Potion</b>.</dd>
+    <dt>C</dt><dd><b>Cure</b> wounds (Clerics only).</dd>
+    <dt>U</dt><dd>Climb <b>Up</b> to town, from the entrance.</dd>
+    <dt>D</dt><dd>Climb <b>Down</b> the stairs, once you have found them.</dd>
+  </dl>
+  <p>A locked door yields only to patience — simply walk into it, and your hero will try
+  to pick or force it open. And heed the old rules of the dark: with the torch rule in
+  force, each torch lasts six turns, and a hero caught without one fights at a heavy
+  disadvantage; with wandering monsters in force, going back through a room you have
+  cleared, resting, or rattling a stuck door may draw unwelcome company.</p>
+</section>
+
+<!-- PAGE 6: COMBAT -->
+<section class="page">
+  <h2 class="chapter">The Art of Battle</h2>
+  <p>Sooner or later, something in the dark notices you. When it does, the screen changes
+  to show your hero and your foe face to face, and the fight is joined.</p>
+  <div class="shots-row">
+    <figure class="shot">
+      <img src="screenshots/02-two-foes.png" alt="Two groups of foes">
+      <figcaption>Two groups at once — switch targets with T.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/03-fight.png" alt="A fight in progress">
+      <figcaption>A fight well underway.</figcaption>
+    </figure>
+  </div>
+  <dl class="cmdlist">
+    <dt>A</dt><dd><b>Attack</b> with your weapon.</dd>
+    <dt>T</dt><dd>Switch <b>Target</b>, when two groups face you at once.</dd>
+    <dt>O</dt><dd>Sh<b>O</b>ot or throw, in the first round only.</dd>
+    <dt>P</dt><dd>Drink a <b>Potion</b>.</dd>
+    <dt>R</dt><dd><b>Run</b> — they get one parting blow as you go.</dd>
+  </dl>
+  <h3 class="section">Prayers of the Cleric</h3>
+  <p><b>C</b>ure Light Wounds &nbsp; <b>B</b>less &nbsp; cure <b>S</b>erious wounds &nbsp;
+  t<b>U</b>rn the undead.</p>
+  <h3 class="section">Spells of the Mage</h3>
+  <p><b>S</b>leep &nbsp; Magic <b>M</b>issile &nbsp; <b>W</b>eb &nbsp;
+  <b>I</b>mages &nbsp; <b>F</b>ireball &nbsp; <b>L</b>ightning Bolt.</p>
+  <div class="finale">
+    <h4>A Word of Caution</h4>
+    <p>Some creatures of the dark yield to steel alone with great reluctance, and are
+    marked for it in your log with a <b>*</b> — only an enchanted weapon bites them
+    truly. The Enchanter in town is not a luxury; before the deeper levels, he is a
+    necessity.</p>
+  </div>
+</section>
+
+<!-- PAGE 7: BESTIARY -->
+<section class="page">
+  <h2 class="chapter">A Bestiary</h2>
+  <p>Over a hundred creatures are said to walk the ten levels below, each rendered in
+  your log and upon your screen exactly as the old portraits describe them. Few
+  adventurers meet them all and live to compare notes — but here are some you are
+  certain to meet along the way.</p>
+  <div class="bestiary-grid">
+    <div class="beast">
+      <img src="bestiary/goblin.jpg" alt="Goblin">
+      <div><h4>Goblin</h4><p>Small, cruel, and common near the top of the stair. It
+        fights poorly by daylight, but there is none of that down here.</p></div>
+    </div>
+    <div class="beast">
+      <img src="bestiary/gnoll.jpg" alt="Gnoll">
+      <div><h4>Gnoll</h4><p>A hyena-headed raider, bigger and bolder than a goblin, happy
+        to bite or swing a blade — whichever comes first.</p></div>
+    </div>
+    <div class="beast">
+      <img src="bestiary/gelatinous_cube.jpg" alt="Gelatinous Cube">
+      <div><h4>Gelatinous Cube</h4><p>A silent, translucent horror that fills a corridor
+        edge to edge. Its touch can freeze a hero where they stand — strike fast, or not
+        at all.</p></div>
+    </div>
+    <div class="beast">
+      <img src="bestiary/wraith.jpg" alt="Wraith">
+      <div><h4>Wraith</h4><p>A restless shade that drains the very experience from a
+        hero's bones with every cold touch. Only a Cleric's prayer truly turns it away.</p></div>
+    </div>
+    <div class="beast">
+      <img src="bestiary/griffon.jpg" alt="Griffon">
+      <div><h4>Griffon</h4><p>Lion and eagle both, and swift in the air — it closes the
+        distance with terrible speed before claw and beak do the rest.</p></div>
+    </div>
+    <div class="beast">
+      <img src="bestiary/red_dragon.jpg" alt="The ancient red dragon">
+      <div><h4>The Ancient Wyrm</h4><p>On the tenth level, older and crueler than
+        anything above it, a red dragon guards a hoard beyond counting. Slay it, and
+        your name becomes legend.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 8: TIPS + COLOPHON -->
+<section class="page">
+  <h2 class="chapter">Hard-Won Wisdom</h2>
+  <p>Those few who have returned from the dark, again and again, left behind a little
+  counsel for the next fool to try the stair. Heed it.</p>
+  <ul class="tips">
+    <li><b>Bank your gold often.</b> A full purse is but one bad fight away from being
+      lost with the hero carrying it.</li>
+    <li><b>Buy a potion before going deep.</b> You will wish you had, the one time you
+      didn't.</li>
+    <li><b>A Mage's Sleep wins most early fights outright; Fireball wins most of the
+      rest.</b></li>
+    <li><b>Some creatures bite back against steel alone.</b> Visit the Enchanter before
+      you need to.</li>
+    <li><b>Trolls and vampires mend their own wounds as you fight.</b> Finish them
+      quickly, or not at all.</li>
+    <li><b>With the torch rule on, a torch burns for six turns.</b> Caught without one,
+      you fight at a considerable disadvantage.</li>
+  </ul>
+
+  <div class="colophon">
+    <div class="fleuron">❦</div>
+    <p><i>Delve!</i> was written in C with the cc65 cross-compiler, for the Atari 8-bit
+    family of home computers. Game rules and monster statistics are Open Game Content,
+    used under the Open Game License v1.0a. Monster portraits and the title painting
+    were made with the help of generative AI.</p>
+    <p>Of those who fell, a record is kept; of those who return with honour, a record is
+    kept also. Seek both from the title screen.</p>
+    <p style="margin-top:0.8em; font-variant: small-caps; letter-spacing:0.15em;">Finis.</p>
+  </div>
+</section>
+
+</body>
+</html>
