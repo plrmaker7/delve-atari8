@@ -2,7 +2,8 @@
 """Builds the bootable ATR (128-byte sectors, no DOS):
 
   sectors 1-3     the boot loader (bootload.bin), which loads the XEX that follows
-  sectors 4-510   prog.xex, the resident program
+  sectors 4-509   prog.xex, the resident program
+  sector 510      the top-heroes table (written by the game; kept when the image is rebuilt)
   sector 511      the saved hero (written by the game; kept when the image is rebuilt)
   sector 512      a directory: 10 entries of (first sector, sector count), 16-bit little-endian
   513 on          the overlays (prog.xex.1-5), monsters.bin, title.bin, portraits.bin, the
@@ -18,7 +19,7 @@ DIR = 512
 boot = bytearray(open(boot_p, 'rb').read())
 xex = open(xex_p, 'rb').read()
 assert len(boot) == 384, len(boot)
-assert 3 + (len(xex) + 127) // 128 < DIR - 1, 'prog.xex is too big to fit before sector %d' % DIR
+assert 3 + (len(xex) + 127) // 128 < DIR - 2, 'prog.xex is too big to fit before sector %d' % (DIR - 1)
 boot[9:12] = struct.pack('<I', len(xex))[:3]
 disk = bytearray(bytes(boot) + xex)
 disk = disk.ljust(DIR * 128, b'\0')          # sector n is at (n - 1) * 128
@@ -37,11 +38,12 @@ for i, p in enumerate(parts):
     sector += n
 directory = b''.join(struct.pack('<HH', s, n) for s, n in entries).ljust(128, b'\0')
 disk = disk[:(DIR - 1) * 128] + directory + data
-# Keep the saved hero (sector 511) from the image being replaced, so a rebuild doesn't lose
-# it; the game checks the save's version and ignores one it doesn't understand.
+# Keep the top-heroes table (sector 510) and the saved hero (sector 511) from the image
+# being replaced, so a rebuild doesn't lose them; the game checks each one's version and
+# ignores one it doesn't understand.
 try:
     old = open(out, 'rb').read()
-    disk[(DIR - 2) * 128:(DIR - 1) * 128] = old[16 + (DIR - 2) * 128:16 + (DIR - 1) * 128]
+    disk[(DIR - 3) * 128:(DIR - 1) * 128] = old[16 + (DIR - 3) * 128:16 + (DIR - 1) * 128]
 except (OSError, ValueError):
     pass
 sectors = len(disk) // 128

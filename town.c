@@ -15,6 +15,83 @@ static const unsigned POTION_GP[2] = { 100, 300 };
 static const unsigned ENCHANT_GP[4] = { 0, 1000, 4000, 10000 };   /* weapon to +1, +2, +3 */
 static const unsigned ARMOR_GP[4] = { 0, 1500, 6000, 15000 };     /* armour to +1, +2, +3 */
 
+/* --- top heroes: sector 510, just above the saved hero (mkatr.py leaves it empty) -------- */
+#define HISCORE_SECTOR 510
+#define HISCORE_VERSION 1
+#define HISCORE_MAX 9
+enum { HI_DIED, HI_VICTORY, HI_RETIRED };
+static const char *const HI_TAG[3] = { "fallen", "legend", "retired" };
+typedef struct {
+  unsigned char cls, level, deepest, outcome;
+  unsigned long xp, gold;
+} HiEntry;                                     /* 12 bytes: no struct padding on this target */
+static unsigned char hi_count;
+static HiEntry hi[HISCORE_MAX];
+
+static unsigned char hi_sum(void) {
+  unsigned char i, t = 0x5A;
+  for (i = 0; i < 127; i++) t += XBUF[i];
+  return t;
+}
+static void hi_load(void) {
+  hi_count = 0;
+  if (disk_read(HISCORE_SECTOR) != 1 || memcmp(XBUF, "DLHS", 4) || XBUF[4] != HISCORE_VERSION || XBUF[127] != hi_sum()) return;
+  hi_count = XBUF[5];
+  if (hi_count > HISCORE_MAX) hi_count = HISCORE_MAX;
+  memcpy(hi, XBUF + 8, hi_count * sizeof(HiEntry));
+}
+static void hi_save(void) {
+  memset(XBUF, 0, 128);
+  memcpy(XBUF, "DLHS", 4);
+  XBUF[4] = HISCORE_VERSION;
+  XBUF[5] = hi_count;
+  memcpy(XBUF + 8, hi, hi_count * sizeof(HiEntry));
+  XBUF[127] = hi_sum();
+  disk_write(HISCORE_SECTOR);
+}
+/* true if a outranks b: higher XP, then deepest, then gold */
+static unsigned char hi_better(const HiEntry *a, const HiEntry *b) {
+  if (a->xp != b->xp) return a->xp > b->xp;
+  if (a->deepest != b->deepest) return a->deepest > b->deepest;
+  return a->gold > b->gold;
+}
+static void hiscore_record(unsigned char outcome) {
+  HiEntry e;
+  unsigned char pos, i;
+  if (xex_mode) return;   /* delve.xex has no disk to save to */
+  e.cls = hero.cls; e.level = level_for_xp(); e.deepest = hero.deepest;
+  e.outcome = outcome; e.xp = hero.xp; e.gold = hero.gold;
+  hi_load();
+  for (pos = 0; pos < hi_count && hi_better(&hi[pos], &e); pos++) ;
+  if (pos >= HISCORE_MAX) return;              /* doesn't make the list */
+  i = hi_count < HISCORE_MAX ? hi_count : HISCORE_MAX - 1;
+  for (; i > pos; i--) hi[i] = hi[i - 1];
+  hi[pos] = e;
+  if (hi_count < HISCORE_MAX) hi_count++;
+  hi_save();
+}
+static void show_hiscores(void) {
+  unsigned char i;
+  hi_load();
+  clrscr();
+  at(2, 0, "TOP HEROES");
+  rule(1);
+  if (!hi_count) at(2, 3, "No heroes recorded yet.");
+  for (i = 0; i < hi_count; i++) {
+    lb[0] = 0;
+    ln(i + 1); ls(". "); ls(HERO_NAME[hi[i].cls]); ls(" the "); ls(HERO_CLASS[hi[i].cls]);
+    ls(" - "); ls(HI_TAG[hi[i].outcome]);
+    at(1, 2 + i * 2, lb);
+    lb[0] = 0;
+    ls("   L"); ln(hi[i].level); ls("  D"); ln(hi[i].deepest); ls("  "); lul(hi[i].xp); ls(" XP  "); lul(hi[i].gold); ls(" gp");
+    at(1, 3 + i * 2, lb);
+    lb[0] = 0;
+  }
+  prompt("Press any key.");
+  cgetc();
+  prompt("");
+}
+
 unsigned char town_title(void) {
   static const char *lines[5];
   static char ram[40], cont[40];
@@ -35,12 +112,13 @@ unsigned char town_title(void) {
   lines[1] = have ? cont : xex_mode ? "  (No saving here: use the ATR disk.)" : "";
   lines[2] = "  \xB1 Brannoc, Fighter   \xB3 Quill, Thief";   /* inverse digits */
   lines[3] = "  \xB2 Sister Wyn, Cleric \xB4 Maelis, Mage";
-  lines[4] = "";
+  lines[4] = "  T)op heroes";
   music_on();
   gfx_title("    D E L V E !", lines);
-  k = key(have ? "1234C" : "1234");
+  k = key(have ? "1234CT" : "1234T");
   music_off();
   gfx_end();
+  if (k == 'T') { show_hiscores(); return 0; }
   if (k == 'C') {
     hero = saved;
     hero_rest();
@@ -233,7 +311,7 @@ unsigned char town_menu(void) {
         break;
       case 'Q':
         prompt("Retire this hero? Y)es N)o");
-        if (key("YN") == 'Y') { save_game(0); clear_log(); return 0; }
+        if (key("YN") == 'Y') { hiscore_record(HI_RETIRED); save_game(0); clear_log(); return 0; }
         prompt("");
         break;
     }
@@ -241,6 +319,7 @@ unsigned char town_menu(void) {
 }
 
 void town_end(unsigned char result) {
+  hiscore_record(result == EXP_VICTORY ? HI_VICTORY : HI_DIED);
   save_game(0);   /* one life: a fallen hero's tale ends; a legend retires */
   clrscr();
   lb[0] = 0;
