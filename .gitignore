@@ -1,0 +1,12 @@
+delve.atr
+bootload.bin
+prog.xex
+prog.xex.?
+delve.map
+*.o
+gen/
+delve.xex
+xexstub.bin
+delve-atari8.zip
+classic/
+__pycache__/

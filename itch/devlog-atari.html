@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Delve Atari devlog</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;background:#fff;color:#222}</style></head><body>
+<div id="page">
+<h1>Delve! comes to the Atari 8-bit</h1>
+<p>Delve! started on a little handheld game board, then moved to the browser. Now it runs on a 1980s Atari XL/XE as well. Download <strong>delve-atari8.zip</strong> from the game page.</p>
+<h2>What's in it</h2>
+<p>The full game: Brannoc, Sister Wyn, Quill and Maelis, ten dungeon levels rolled fresh every trip, and over 100 monster types with their specials. It also has dragons by age, hoards, traps, shrines, fountains, locked doors, Web, Mirror Image, Fireball and the rest, and the dragon's lair on level 10. Town has the Temple, the Enchanter and a new Supplies shop for torches.</p>
+<h2>How it fits</h2>
+<p>An Atari has 64K of memory, and the game and its art come to over 500K. So Delve! uses the extended memory of a 130XE or a 1 MB upgrade, switching it in 16K at a time:</p>
+<ul>
+<li><strong>The game</strong> is split into parts (town, exploring, fights, the level builder, the map) that take turns in the same spot in memory.</li>
+<li><strong>Monster portraits</strong> were converted from the board's art to the Atari's 16-shade mode and kept in the banks, so a monster appears the moment you meet it.</li>
+<li><strong>On a 130XE</strong> the portraits come straight off the disk instead.</li>
+</ul>
+<h2>Two ways to load it</h2>
+<ul>
+<li><strong>delve.atr</strong> boots from an SD-card drive or disk emulator and <strong>saves your hero</strong> on the disk.</li>
+<li><strong>delve.xex</strong> is a single program for .xex menus. It fills the extra memory while it loads, but can't save.</li>
+</ul>
+<p>All the keys are in the README in the zip. Have fun, and bank often.</p>
+</div></body></html>
