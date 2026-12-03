@@ -518,6 +518,7 @@ int main(void) {
   load_assets();
   load_low();
   caches_init();
+  pmg_init();
 
   for (;;) {
     ov_load(OV_TOWN);

@@ -225,5 +225,9 @@ void gfx_begin_map(const char *l1, const char *l2, const char *l3);
 unsigned char *gfx_line(unsigned char y);
 void gfx_show(void);
 #define GFX_LINES 168
+void pmg_init(void);                                 /* once at start-up (pmgnum.s) */
+/* a floating combat number over a dungeon-screen panel (x: FX_HERO/FX_ENC in combat.c);
+ * n negative shows red (damage), positive shows green (heal); clamped to +-99 */
+void __fastcall__ gfx_fxnum(unsigned char x, int n);
 
 #endif

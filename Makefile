@@ -9,7 +9,7 @@ CL65 = PATH=$(CC65):$$PATH $(CC65)/cl65
 # make runxex -> runs delve.xex in atari800
 # make itch  -> delve-atari8.zip for itch.io (both images, README, licence; empty save)
 
-RESIDENT = xmem.s sound.s disk.s main.c gfx.c
+RESIDENT = xmem.s sound.s disk.s pmgnum.s main.c gfx.c
 OVERLAYS = town.c dungeon.c level.c map.c combat.c
 # explore.c calls across overlays, so its locals must stay on the (resident) stack: no -Cl
 EXPLORE = explore.o

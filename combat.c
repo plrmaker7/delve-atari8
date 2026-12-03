@@ -124,6 +124,13 @@ static void fx_hurt(unsigned char hue) {
   POKE(COLOR4, old);
 }
 
+/* A floating damage/heal number over the hero or encounter panel (pmgnum.s, Player/Missile
+ * graphics): red for damage (n<0), green for heal (n>0), fading away on its own. */
+static void fx_number(unsigned char x, int n) {
+  if (!ds_on) return;
+  gfx_fxnum(x, n);
+}
+
 /* The captions and encounter panel: the targeted group's picture, the hero's condition. */
 static void status(void) {
   lb[0] = 0;
@@ -163,6 +170,7 @@ static void kill(unsigned char g, unsigned char s) {
 /* Damage to group g's front creature; true if it fell. Adds to lb. */
 static unsigned char hurt_foe(unsigned char g, int dmg) {
   Group *gr = G(g);
+  fx_number(FX_ENC, -dmg);
   if (dmg >= gr->hp[0]) {
     ls(": "); the(g); ls(" falls.");
     kill(g, 0);
@@ -302,6 +310,7 @@ static void heal(int n, const char *what) {
   if (hero.hp > hero.hp_max) hero.hp = hero.hp_max;
   ls(what); ls(": +"); ln(n); ls(" hp."); say();
   sfx(SFX_MAGIC);
+  fx_number(FX_HERO, n);
 }
 
 static void turn_undead(void) {
@@ -450,6 +459,7 @@ static void one_attacker(unsigned char g, unsigned char s, unsigned char single)
     sfx_play(SFX_HURT);
     fx_lunge();
     fx_hurt(0x20);
+    fx_number(FX_HERO, -dmg);
     SFX_WAIT();
     return;
   }
@@ -506,7 +516,7 @@ static void one_attacker(unsigned char g, unsigned char s, unsigned char single)
   say();
   sfx_play(hits ? SFX_HURT : SFX_MISS);
   fx_lunge();
-  if (hits && dmg > 0) fx_hurt(0x40);
+  if (hits && dmg > 0) { fx_hurt(0x40); fx_number(FX_HERO, -dmg); }
   SFX_WAIT();
   status();
 }

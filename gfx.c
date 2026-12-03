@@ -30,6 +30,7 @@
 #define GPRIOR 0x26F
 #define VDSLST 0x200
 #define NMIEN  0xD40E
+#define GRACTL 0xD01D
 #define RTCLOK 0x14
 
 static unsigned saved_dl;
@@ -113,11 +114,14 @@ static void begin(unsigned char mode, unsigned char prior, const unsigned char *
 static void show(void) {
   wait_frame();
   POKE(NMIEN, 0xC0);
-  POKE(SDMCTL, 0x22);
+  POKE(SDMCTL, 0x2A);   /* 0x22 (normal) | 0x08: player DMA, for the floating combat numbers */
 }
 
 void gfx_end(void) {
   if (!on) return;
+  POKE(GRACTL, 0);     /* players off: nothing else clears this, and a frozen (unrefreshed once
+                        * DMACTL's player-DMA bit drops) or still-updating player shape would
+                        * otherwise go on showing at its last HPOSP position forever */
   POKE(SDMCTL, 0);
   wait_frame();
   POKE(NMIEN, 0x40);
@@ -139,7 +143,7 @@ unsigned title_off(void);
 
 void gfx_title(const char *big, const char *const *lines) {
   unsigned char *p = DL + 3, i, k, b = title_bank();
-  begin(0x0F, 0x40, TITLE_COLS, "", "", "");
+  begin(0x0F, 0x41, TITLE_COLS, "", "", "");
   /* the display list again, shorter: painting, a mode 7 line, 5 text lines */
   p = dl_lines(p, 0x0F, TITLE_LINES);
   *p++ = 0x47; *p++ = (unsigned char)(unsigned)TXT; *p++ = (unsigned)TXT >> 8;   /* DELVE! */
@@ -176,7 +180,7 @@ static void put_bytes(unsigned char *p, unsigned char n) {
 void gfx_portrait(unsigned char idx, const char *l1, const char *l2, const char *l3) {
   unsigned off;
   unsigned char bank, y;
-  begin(0x0F, 0x40, PORTRAIT_COLS, l1, l2, l3);
+  begin(0x0F, 0x41, PORTRAIT_COLS, l1, l2, l3);
   if (idx != 255) {
     bank = portrait_bank(idx, &off);
     if (bank)
@@ -195,7 +199,7 @@ void gfx_portrait(unsigned char idx, const char *l1, const char *l2, const char 
 /* --- the map (drawn by map.c in the explore overlay) ----------------------------------- */
 /* Colours: 0 rock (blue), 1 floor (white), 2 walls (dark blue), 3 the room you're in (gold). */
 static const unsigned char MAP_COLS[5] = { 0x0E, 0x80, 0x1C, 0, 0x86 };
-void gfx_begin_map(const char *l1, const char *l2, const char *l3) { begin(0x0E, 0, MAP_COLS, l1, l2, l3); }
+void gfx_begin_map(const char *l1, const char *l2, const char *l3) { begin(0x0E, 0x01, MAP_COLS, l1, l2, l3); }
 unsigned char *gfx_line(unsigned char y) { return line(y); }
 void gfx_show(void) { show(); }
 
@@ -230,7 +234,9 @@ static void ds_open(void) {
   unsigned char *p = DL, i;
   unsigned a;
   if (ds_on) return;
-  begin(0x0F, 0x40, PORTRAIT_COLS, "", "", "");    /* saves the OS screen, sets the DLI */
+  pmg_init();   /* re-zero the floating-number sprites: the OS screen they share shows through
+                 * otherwise, since nothing else writes there while this screen is up */
+  begin(0x0F, 0x41, PORTRAIT_COLS, "", "", "");    /* saves the OS screen, sets the DLI */
   p = dl_lines(p + 3, 0x0F, PIC_LINES);
   *p++ = 0x42; *p++ = (unsigned char)(unsigned)TXT; *p++ = (unsigned)TXT >> 8; *p++ = 0x82;
   for (i = PIC_LINES; i < PIC_LINES + TP_LINES; i++) {
