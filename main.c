@@ -405,7 +405,7 @@ void show_map(const char *l1, const char *l2, const char *l3) {
 /* Pictures cached in the banks after the assets: the dungeon screen's panels first (all
  * 120 fit in 11 banks), then portraits (idx 0-3 heroes, then monsters, then the six dragons;
  * the panels use the same numbers, then the room scenes). */
-#define NPORT 110
+#define NPORT 111
 #define PANEL_BANKS ((NPANEL + 10) / 11)
 typedef struct {
   unsigned char *slot, *own;        /* picture -> cache slot, slot -> picture (255: none) */

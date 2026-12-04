@@ -243,6 +243,9 @@ unsigned char town_title(void) {
     gfx_portrait(hero.cls, HERO_NAME[hero.cls], ram, "Welcome back. Press any key.");
     cgetc();
     gfx_end();
+    gfx_portrait(TOWN_PORTRAIT, "THE TOWN", "Between delves, you rest here.", "Press any key.");
+    cgetc();
+    gfx_end();
     return 1;
   }
   cls = k - '1';
@@ -259,6 +262,9 @@ unsigned char town_title(void) {
   strcpy(ram, lb);
   lb[0] = 0;
   gfx_portrait(cls, HERO_CLASS[cls], ram, "Press any key to go to town.");
+  cgetc();
+  gfx_end();
+  gfx_portrait(TOWN_PORTRAIT, "THE TOWN", "Between delves, you rest here.", "Press any key.");
   cgetc();
   gfx_end();
   return 1;

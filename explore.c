@@ -179,6 +179,7 @@ static unsigned char trap(Contents *c) {
 /* The room in the log: its number and description, and anything notable. */
 static void describe(void) {
   char t[8];
+  memset(lb, 0x12, 25); lb[25] = 0; say();  /* a rule: CH_HLINE, the dungeon log's width */
   strcpy(t, "Room ");
   itoa(cur + 1, t + 5, 10);
   lsi(t); ls(" "); ls(room_text(cur)); say();
@@ -383,7 +384,7 @@ unsigned char expedition(unsigned char level) {
   at(8, 11, "Mapping the dungeon...");
   build_level(level);
   redraw();
-  ls("You climb down to level "); ln(level); ls(". M: the whole map."); say();
+  ls("You climb down to level "); ln(level); ls("."); say();
   if (dark) sayf("You have no torch. You go down in the dark!");
   describe();
   for (;;) {
