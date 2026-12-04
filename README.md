@@ -20,6 +20,17 @@ Get the latest build from the [v1.0.0 release](https://github.com/plrmaker7/delv
 
 See [Which file?](#which-file) below for the difference, and [What you need](#what-you-need) for memory/emulator requirements.
 
+### Play on PC
+
+No real Atari or separate emulator needed — these bundle [Atari800](https://atari800.github.io/)
+(or [Colleen](https://play.google.com/store/apps/details?id=cz.pstehlik.colleen) is the Android
+equivalent, see below) preconfigured to boot straight into Delve!:
+
+- **[Windows](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-windows.zip)** — unzip, double-click "Play Delve!.bat"
+- **[Linux](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-linux.zip)** — unzip, run `./play-delve.sh` (AppImage, needs FUSE)
+- **[Mac, Apple Silicon](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-mac-applesilicon.zip)** — unzip, double-click "Delve!.app" (unsigned: right-click &rarr; Open the first time)
+- **Android** — install [Colleen](https://play.google.com/store/apps/details?id=cz.pstehlik.colleen) from the Play Store, then open `delve.atr` from within it
+
 ## Screenshots
 
 <table>
