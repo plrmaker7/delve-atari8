@@ -22,6 +22,7 @@ import os, re, struct, subprocess, sys, tempfile, zlib
 ROOT, OUT = sys.argv[1], sys.argv[2]
 PREV = sys.argv[3] if len(sys.argv) > 3 else None
 FW = os.path.join(ROOT, 'firmware/src')
+PORTRAITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets/portraits')
 DESC_WIDTH = 144   # must match town.c's DESC_WIDTH; longest attacks+special today is 134 chars
                    # (103 * DESC_WIDTH must stay under 16 KB: descs.bin loads as one bank)
 
@@ -246,7 +247,7 @@ def parse_attacks(text, hd):
 tmp = tempfile.mkdtemp()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rooms
-files = set(f[:-4] for f in os.listdir(os.path.join(ROOT, 'sdcard/portraits')))
+files = set(f[:-4] for f in os.listdir(PORTRAITS))
 DRAGON_COLORS = ['black', 'blue', 'green', 'red', 'white', 'gold']
 portraits = []  # (name, quantized pixels)
 sources = []    # (px, w, h): each portrait's source, for its panel
@@ -304,7 +305,7 @@ for m in MON:
     pidx = 255
     if slug(m['name']) in files:
         pidx = len(portraits)
-        sources.append(jpg_lum(os.path.join(ROOT, 'sdcard/portraits', slug(m['name']) + '.jpg'), tmp))
+        sources.append(jpg_lum(os.path.join(PORTRAITS, slug(m['name']) + '.jpg'), tmp))
         portraits.append((m['name'], convert(*sources[-1])))
     a = b''
     for k in range(4):
@@ -323,14 +324,14 @@ for m in MON:
     descs += desc.encode().ljust(DESC_WIDTH, b'\0')
 DRAGON_PORTRAIT = len(portraits)
 for c in DRAGON_COLORS:
-    sources.append(jpg_lum(os.path.join(ROOT, 'sdcard/portraits', c + '_dragon.jpg'), tmp))
+    sources.append(jpg_lum(os.path.join(PORTRAITS, c + '_dragon.jpg'), tmp))
     portraits.append((c + ' dragon', convert(*sources[-1])))
 TOWN_PORTRAIT = len(portraits)
 # the moon and the inn sit far apart in the source picture (the raven's between them, on the
 # moon's side); one stretch across the whole width would shrink each past recognition, so the
 # portrait is a composite: the moon (with the raven) on top, the inn — the larger subject —
 # given most of the height below it
-town_path = os.path.join(ROOT, 'sdcard/portraits/town.png')
+town_path = os.path.join(PORTRAITS, 'town.png')
 moon_top = 56
 moon_px = rect_lum(town_path, tmp, 340, 0, 800, 260)
 inn_px = rect_lum(town_path, tmp, 1140, 0, 1448, 1086)
