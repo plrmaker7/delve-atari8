@@ -10,6 +10,15 @@ This repository is the native Atari 8-bit port: 6502 machine code built with
 [atari800](https://atari800.github.io/) or Altirra) — not an interpreter, not a
 browser build.
 
+## Download
+
+Get the latest build from the [v1.0.0 release](https://github.com/plrmaker7/delve-atari8/releases/tag/v1.0.0):
+
+- **[delve.atr](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve.atr)** — bootable disk image (saves your hero)
+- **[delve.xex](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve.xex)** — single-file program (no saving)
+
+See [Which file?](#which-file) below for the difference, and [What you need](#what-you-need) for memory/emulator requirements.
+
 ## Screenshots
 
 <table>
