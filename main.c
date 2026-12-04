@@ -131,6 +131,7 @@ signed char px[32], py[32];
 
 /* The squares of a passage, from the door outward, into px/py (the generator and the
  * map both need this, so it's resident). */
+#pragma code-name (push, "OV5CODE")   /* map.c is its only caller, and map.c lives there too */
 unsigned char passage(const Room *r, const Exit *e) {
   signed char x, y;
   unsigned char n = 0, s, l, first = 1;
@@ -144,6 +145,7 @@ unsigned char passage(const Room *r, const Exit *e) {
     }
   return n;
 }
+#pragma code-name (pop)
 
 char gbase[2][20];
 unsigned char gac[2];
@@ -474,6 +476,11 @@ static void caches_init(void) {
 }
 
 /* --- the saved hero: sector 511, just below the directory (mkatr.py leaves it empty) ------ */
+/* Only town.c calls these, and only while its own overlay bank is already active (that's what
+   let town.c's code run in the first place), so it's safe to bank them there too and save the
+   room in MAIN, which is packed tight against STARTADDRESS. */
+#pragma code-name (push, "OV1CODE")
+#pragma rodata-name (push, "OV1RODATA")
 #define SAVE_SECTOR 511
 #define SAVE_VERSION 2   /* 2: torches carried */
 static unsigned char sum(void) {
@@ -502,6 +509,8 @@ unsigned char load_game(void) {
   memcpy(&hero, XBUF + 8, sizeof(hero));
   return 1;
 }
+#pragma code-name (pop)
+#pragma rodata-name (pop)
 
 unsigned char title_bank(void) { return a_bank[A_TITLE]; }
 unsigned title_off(void) { return a_off[A_TITLE]; }
