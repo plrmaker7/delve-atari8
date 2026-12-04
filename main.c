@@ -131,7 +131,6 @@ signed char px[32], py[32];
 
 /* The squares of a passage, from the door outward, into px/py (the generator and the
  * map both need this, so it's resident). */
-#pragma code-name (push, "OV5CODE")   /* map.c is its only caller, and map.c lives there too */
 unsigned char passage(const Room *r, const Exit *e) {
   signed char x, y;
   unsigned char n = 0, s, l, first = 1;
@@ -145,7 +144,6 @@ unsigned char passage(const Room *r, const Exit *e) {
     }
   return n;
 }
-#pragma code-name (pop)
 
 char gbase[2][20];
 unsigned char gac[2];
