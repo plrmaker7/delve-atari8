@@ -16,6 +16,7 @@ Get the latest build from the [v1.0.0 release](https://github.com/plrmaker7/delv
 
 - **[delve.atr](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve.atr)** — bootable disk image (saves your hero)
 - **[delve.xex](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve.xex)** — single-file program (no saving)
+- **[manual.pdf](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/manual.pdf)** — the printable player's manual (also on the web as [manual.html](itch/manual.html))
 
 See [Which file?](#which-file) below for the difference, and [What you need](#what-you-need) for memory/emulator requirements.
 
