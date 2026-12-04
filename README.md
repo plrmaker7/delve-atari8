@@ -28,7 +28,7 @@ equivalent, see below) preconfigured to boot straight into Delve!:
 
 - **[Windows](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-windows.zip)** — unzip, double-click "Play Delve!.bat"
 - **[Linux](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-linux.zip)** — unzip, run `./play-delve.sh` (AppImage, needs FUSE)
-- **[Mac, Apple Silicon](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-mac-applesilicon.zip)** — unzip, double-click "Delve!.app" (unsigned: right-click &rarr; Open the first time)
+- **[Mac, Apple Silicon](https://github.com/plrmaker7/delve-atari8/releases/download/v1.0.0/delve-pc-mac-applesilicon.zip)** — unzip, double-click "Delve!.app". Unsigned, so macOS will likely refuse it the first time; run `xattr -cr "Delve!.app"` in Terminal to clear that (see the package's README.txt)
 - **Android** — install [Colleen](https://play.google.com/store/apps/details?id=cz.pstehlik.colleen) from the Play Store, then open `delve.atr` from within it
 
 ## Screenshots
