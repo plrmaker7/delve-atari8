@@ -324,7 +324,10 @@ static void to_bank(unsigned s, unsigned n, unsigned char bank, unsigned off) {
   }
 }
 
-/* Packs the overlays, records and title into banks (first fit, in disk order) and loads them. */
+/* Packs the overlays, records and title into banks (first fit, in disk order) and loads them.
+ * Its locals (-Cl statics) are parked in OV1BSS too, for the same reason as caches_init()'s:
+ * pure scratch, read back only within this one early call, before the first ov_load(). */
+#pragma bss-name (push, "OV1BSS")
 static void load_assets(void) {
   unsigned char i, b = 0;
   unsigned used = 0, size;
@@ -355,6 +358,7 @@ static void load_assets(void) {
   first_cache_bank = b + 1;
   lb[0] = 0;
 }
+#pragma bss-name (pop)
 
 /* gfx.c's code and data (prog.xex.6) into low memory, once: from the disk, or from where
  * delve.xex left it (the overlay region, before any overlay is loaded there). */
@@ -413,7 +417,7 @@ void show_map(const char *l1, const char *l2, const char *l3) {
 /* Pictures cached in the banks after the assets: the dungeon screen's panels first (all
  * 120 fit in 11 banks), then portraits (idx 0-3 heroes, then monsters, then the six dragons;
  * the panels use the same numbers, then the room scenes). */
-#define NPORT 111
+#define NPORT 112
 #define PANEL_BANKS ((NPANEL + 10) / 11)
 #define DESC_PER_BANK (0x4000u / DESC_WIDTH)
 #define DESC_BANKS ((NDESC + DESC_PER_BANK - 1) / DESC_PER_BANK)

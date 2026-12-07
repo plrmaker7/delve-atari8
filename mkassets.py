@@ -346,7 +346,7 @@ inn_px = rect_lum(town_path, tmp, 1140, 0, 1448, 1086)
 town_px = resample(*moon_px, W, moon_top) + resample(*inn_px, W, H - moon_top)
 sources.append((town_px, W, H))
 portraits.append(('town', convert(*sources[-1])))
-assert len(portraits) == 111, len(portraits)
+assert len(portraits) == 112, len(portraits)   # bump with NPORT (main.c) when adding a portrait
 
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'monsters.bin'), 'wb').write(recs)
