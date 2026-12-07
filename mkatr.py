@@ -9,7 +9,8 @@
   sector 512      a directory: 11 entries of (first sector, sector count), 16-bit little-endian
   513 on          the overlays (prog.xex.1-5), monsters.bin, descs.bin, title.bin,
                   portraits.bin, the low-memory code (prog.xex.6), panels.bin, each starting
-                  on a sector; portraits are 30 sectors each (3840 bytes), panels 11 (1408 bytes)
+                  on a sector; descriptions are 4 sectors each (512 bytes), portraits 30
+                  (3840 bytes), panels 11 (1408 bytes)
 
 usage: mkatr.py <bootload.bin> <prog.xex> <gen dir> <out.atr>
 """
@@ -29,7 +30,7 @@ for name in ('monsters.bin', 'descs.bin', 'title.bin', 'portraits.bin'):
     parts.append(open('%s/%s' % (gen, name), 'rb').read())
 parts.append(open(xex_p + '.6', 'rb').read())
 parts.append(open('%s/panels.bin' % gen, 'rb').read())
-STREAMED = (8, 10)   # portraits and panels: read a picture at a time, never a whole bank
+STREAMED = (6, 8, 10)   # descs, portraits, panels: read one entry at a time, never a whole bank
 entries, sector, data = [], DIR + 1, b''
 for i, p in enumerate(parts):
     n = (len(p) + 127) // 128

@@ -55,12 +55,14 @@ unsigned char hero_ac(void) { return HERO_AC[hero.cls] + hero.armor; }
 signed char hero_tohit(void) { return HERO_TOHIT[hero.cls][hero.level - 1]; }
 unsigned char hero_save(void) { return HERO_SAVE[hero.cls][hero.level - 1]; }
 unsigned char hero_hp_for(unsigned char level) { return HERO_HP[hero.cls][level - 1] * 2; }  /* house: x2 solo */
+#pragma code-name (push, "OV1CODE")   /* town.c is the only caller of these two */
 unsigned char level_for_xp(void) {
   unsigned char l = 1;
   while (l < MAX_LEVEL && hero.xp >= HERO_XP[hero.cls][l]) l++;
   return l;
 }
 unsigned long xp_next(void) { return hero.level < MAX_LEVEL ? HERO_XP[hero.cls][hero.level] : 0; }
+#pragma code-name (pop)
 void hero_rest(void) {
   unsigned char k;
   hero.hp = hero.hp_max = hero_hp_for(hero.level);
@@ -72,9 +74,10 @@ void hero_rest(void) {
 /* --- monsters and dragons -------------------------------------------------------------- */
 unsigned char nbanks;
 /* where each asset sits in extended memory (filled by load_assets); A_DESC must stay 6 to
- * match delve.h's DESC_ASSET (town.c's gallery reads descs.bin itself via a_bank[]/a_off[],
- * since xmem_read is already resident/exported but these arrays weren't, keeping the fetch
- * code out of the already-tight resident region) */
+ * match delve.h's DESC_ASSET. Unlike A_MON/A_TITLE (one bank each), descriptions now span
+ * several banks, so A_DESC is skipped by the simple a_bank[]/a_off[] loop in load_assets()
+ * and instead cached in its own banks (cdesc, below) exactly like portraits/panels, read
+ * through desc_bank()/desc_stream(). */
 enum { A_OV1, A_OV2, A_OV3, A_OV4, A_OV5, A_MON, A_DESC, A_TITLE, A_PORT, A_LOW, A_PANEL };
 #define NDIR 11
 #define NASSET 8
@@ -226,10 +229,14 @@ static void log_push(const char *s, unsigned char n, unsigned char indent) {
   memcpy(row, s, n);
   row[n] = 0;
 }
-/* Cuts s to at most w at a space; returns the length of the first line. */
+/* Cuts s to at most w at a space; returns the length of the first line. strlen(s) has to
+ * stay a full unsigned here (not truncated to unsigned char) until it's known to be <= w:
+ * the old 254-char-max descriptions never came close to 256, but the new ~500-char gallery
+ * entries do - a remaining length that's an exact multiple of 256 truncated to 0, which
+ * print_wrapped() took as "nothing left to cut", so it never advanced and looped forever. */
 static unsigned char cut(const char *s, unsigned char w) {
-  unsigned char n = strlen(s);
-  if (n <= w) return n;
+  unsigned char n;
+  if (strlen(s) <= w) return (unsigned char)strlen(s);
   n = w;
   while (n && s[n] != ' ') n--;
   return n ? n : w;
@@ -333,6 +340,7 @@ static void load_assets(void) {
     }
   }
   for (i = 0; i < NASSET; i++) {
+    if (i == DESC_ASSET) continue;   /* too big for one bank now: cached like portraits/panels */
     size = dir_count[i] * 128u;
     if (used + size > 0x4000) { b++; used = 0; }
     if (b >= nbanks) fail("DELVE! needs 128K: a 130XE or more.");
@@ -407,14 +415,23 @@ void show_map(const char *l1, const char *l2, const char *l3) {
  * the panels use the same numbers, then the room scenes). */
 #define NPORT 111
 #define PANEL_BANKS ((NPANEL + 10) / 11)
+#define DESC_PER_BANK (0x4000u / DESC_WIDTH)
+#define DESC_BANKS ((NDESC + DESC_PER_BANK - 1) / DESC_PER_BANK)
 typedef struct {
   unsigned char *slot, *own;        /* picture -> cache slot, slot -> picture (255: none) */
   unsigned char n, next, first, per, sect, total, dir;
   unsigned size;
 } Cache;
+/* dslot/downer, like slot_of/owner/pslot/powner, have to stay resident, not in an overlay's
+ * BSS: unlike code, this cache state must survive across overlay switches (a fight happens
+ * in other overlays between two gallery visits), and an overlay's BSS memory gets overwritten
+ * by whichever overlay loads next - it's only safe for scratch that never needs to outlive
+ * the call that wrote it (see caches_init()'s own locals, below). */
 static unsigned char slot_of[NPORT], owner[NPORT], pslot[NPANEL], powner[NPANEL];
+static unsigned char dslot[NDESC], downer[NDESC];
 static Cache cport = { slot_of, owner, 0, 0, 0, 4, 30, NPORT, A_PORT, 3840 };
 static Cache cpanel = { pslot, powner, 0, 0, 0, 11, 11, NPANEL, A_PANEL, 1408 };
+static Cache cdesc = { dslot, downer, 0, 0, 0, DESC_PER_BANK, DESC_WIDTH / 128, NDESC, DESC_ASSET, DESC_WIDTH };
 
 /* Where picture idx is in extended memory, loading it from the disk if it isn't; 0 if
  * there are no banks to cache it in (a 130XE: read it straight from the disk instead). */
@@ -455,23 +472,53 @@ void panel_stream(unsigned char idx, void (*put)(unsigned char *p, unsigned char
   stream(dir_start[A_PANEL] + idx * 11u, 11, put);
 }
 
-/* Splits the free banks: panels first (in delve.xex, where they're already loaded, too). */
+/* A monster's description: cached in the banks exactly like a portrait/panel (cache_get's
+ * "everything fits" branch applies whenever there's room, since NDESC is small - 3 banks or
+ * so - next to the portrait/panel pools), else streamed from disk one description at a time.
+ * town.c is the only caller (the Monster Gallery), and by the time it's running OV1 is
+ * already the active bank, so this is as safe to bank there as save_game/load_game are. */
+#pragma code-name (push, "OV1CODE")
+#pragma bss-name (push, "OV1BSS")
+unsigned char desc_bank(unsigned char idx, unsigned *off) { return cache_get(&cdesc, idx, off); }
+static char *desc_dst;
+static void desc_put(unsigned char *p, unsigned char n) { memcpy(desc_dst, p, n); desc_dst += n; }
+void desc_stream(unsigned char idx, char *dst) {
+  desc_dst = dst;
+  stream(dir_start[DESC_ASSET] + (unsigned)idx * (DESC_WIDTH / 128u), DESC_WIDTH / 128, desc_put);
+  if (xex_mode) dst[0] = 0;   /* stream() no-ops there: leave a terminated, blank description */
+}
+#pragma bss-name (pop)
+#pragma code-name (pop)
+
+/* Splits the free banks: descriptions first (few banks needed), then panels, then portraits
+ * (in delve.xex, where they're already loaded, too). Its locals (-Cl statics) are parked in
+ * OV1BSS: pure scratch, read back only within this one early call (before the first
+ * ov_load()), so it doesn't matter that OV1 isn't the loaded overlay yet. */
+#pragma bss-name (push, "OV1BSS")
 static void caches_init(void) {
-  unsigned char f = nbanks - first_cache_bank, pb = f < PANEL_BANKS ? f : PANEL_BANKS, i;
-  cpanel.first = first_cache_bank;
+  unsigned char f = nbanks - first_cache_bank, db = f < DESC_BANKS ? f : DESC_BANKS, pb, i;
+  cdesc.first = first_cache_bank;
+  cdesc.n = db * DESC_PER_BANK < NDESC ? db * DESC_PER_BANK : NDESC;
+  f -= db;
+  pb = f < PANEL_BANKS ? f : PANEL_BANKS;
+  cpanel.first = first_cache_bank + db;
   cpanel.n = pb * 11 < NPANEL ? pb * 11 : NPANEL;
-  cport.first = first_cache_bank + PANEL_BANKS;
-  if (!xex_mode) cport.first = first_cache_bank + pb;
+  cport.first = first_cache_bank + DESC_BANKS + PANEL_BANKS;
+  if (!xex_mode) cport.first = first_cache_bank + db + pb;
   cport.n = (f - pb) * 4 < NPORT ? (f - pb) * 4 : NPORT;
   memset(slot_of, 255, sizeof(slot_of)); memset(owner, 255, sizeof(owner));
   memset(pslot, 255, sizeof(pslot)); memset(powner, 255, sizeof(powner));
+  memset(dslot, 255, sizeof(dslot)); memset(downer, 255, sizeof(downer));
   if (xex_mode) {   /* everything the XEX had banks for is in place */
+    for (i = 0; i < NDESC && i / DESC_PER_BANK < db; i++) dslot[i] = i;
     for (i = 0; i < NPANEL && i / 11 < pb; i++) pslot[i] = i;
     for (i = 0; i < NPORT && cport.first + i / 4 < nbanks; i++) slot_of[i] = i;
+    cdesc.n = NDESC;
     cpanel.n = NPANEL;
     cport.n = NPORT;
   }
 }
+#pragma bss-name (pop)
 
 /* --- the saved hero: sector 511, just below the directory (mkatr.py leaves it empty) ------ */
 /* Only town.c calls these, and only while its own overlay bank is already active (that's what

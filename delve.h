@@ -71,15 +71,16 @@ typedef struct {
   unsigned char natk;
   Atk atk[4];
   unsigned int flags;
-  unsigned char regen, poison, psave, mres, surprise, portrait, undead;
-} MonRec;                                    /* 61 bytes */
+  unsigned char regen, poison, psave, mres, surprise, portrait, undead, desc;
+} MonRec;                                    /* 62 bytes */
 void mon_get(unsigned char idx, MonRec *m);  /* main.c, from extended memory */
-/* a monster's description (up to 63 chars + NUL, "" if none): town.c's gallery fetches it
- * itself via xmem_read(a_bank[DESC_ASSET], a_off[DESC_ASSET] + idx * 64u, 64), then XBUF —
- * DESC_ASSET must match main.c's asset enum's A_DESC (6) */
+/* a monster's description, keyed by MonRec.desc (variants at different power levels share
+ * one entry): town.c's gallery fetches it via desc_bank()/desc_stream() below - DESC_ASSET
+ * must match main.c's asset enum's A_DESC (6) */
 #define DESC_ASSET 6
-extern unsigned char a_bank[];
-extern unsigned a_off[];
+#define DESC_WIDTH 512   /* must match mkassets.py's DESC_WIDTH */
+unsigned char desc_bank(unsigned char idx, unsigned *off);  /* 0 if not resident: use the below */
+void desc_stream(unsigned char idx, char *dst);              /* DESC_WIDTH bytes, from disk */
 
 /* Dragons are rolled on their own table (type, hit dice, age); see main.c. */
 #define DRAGON 255

@@ -125,14 +125,18 @@ static void gallery_name(unsigned char idx) {
   else { ls(DRAGON_COLOR[idx - MONSTER_COUNT]); ls(" Dragon"); }
 }
 
-#define DESC_WIDTH 144   /* must match mkassets.py's DESC_WIDTH */
 static void show_monster(unsigned char idx) {
   MonRec m;
   char desc[DESC_WIDTH];
   if (idx < MONSTER_COUNT) {
+    unsigned off;
+    unsigned char bank;
     mon_get(idx, &m);
-    xmem_read(a_bank[DESC_ASSET], a_off[DESC_ASSET] + idx * (unsigned)DESC_WIDTH, DESC_WIDTH);
-    memcpy(desc, XBUF, DESC_WIDTH);
+    bank = desc_bank(m.desc, &off);
+    if (bank) {
+      unsigned char n = DESC_WIDTH / 128, i;
+      for (i = 0; i < n; i++) { xmem_read(bank, off + i * 128u, 128); memcpy(desc + i * 128, XBUF, 128); }
+    } else desc_stream(m.desc, desc);
   } else {
     unsigned char c = idx - MONSTER_COUNT;
     dragon_rec(c, DRAGON_HD[c], 4, &m);
@@ -154,12 +158,12 @@ static void show_monster(unsigned char idx) {
   wait_key();
 }
 
-static void show_gallery(void) {
+static void show_gallery(unsigned char all) {
   unsigned char page = 0, total, n, i, j, k, idx[GPAGE];
   char allowed[16];
   seen_load();
   total = 0;
-  for (i = 0; i < SEEN_TOTAL; i++) if (is_seen(i)) total++;
+  for (i = 0; i < SEEN_TOTAL; i++) if (all || is_seen(i)) total++;
   if (!total) {
     clrscr();
     at(2, 0, "MONSTER GALLERY");
@@ -176,7 +180,7 @@ static void show_gallery(void) {
     rule(1);
     n = 0; j = 0;
     for (i = 0; i < SEEN_TOTAL && n < GPAGE; i++) {
-      if (!is_seen(i)) continue;
+      if (!(all || is_seen(i))) continue;
       if (j++ < page * GPAGE) continue;
       idx[n] = i;
       lb[0] = 0;
@@ -228,11 +232,12 @@ unsigned char town_title(void) {
   lines[4] = "  T)op heroes  G)allery";
   music_on();
   gfx_title("    D E L V E !", lines);
-  k = key(have ? "1234CTG" : "1234TG");
+  k = key(have ? "1234CTGM" : "1234TGM");   /* M: hidden - the full bestiary, seen or not */
   music_off();
   gfx_end();
   if (k == 'T') { show_hiscores(); return 0; }
-  if (k == 'G') { show_gallery(); return 0; }
+  if (k == 'G') { show_gallery(0); return 0; }
+  if (k == 'M') { show_gallery(1); return 0; }
   if (k == 'C') {
     hero = saved;
     hero_rest();
