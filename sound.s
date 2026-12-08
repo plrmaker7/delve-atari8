@@ -236,4 +236,7 @@ fx_magic: .byte 2,$3C,$A8, 2,$30,$A8, 2,$28,$A8, 2,$1E,$A8, 2,$18,$A6, 6,$14,$A3
 fx_trap:  .byte 2,$08,$8E, 3,$10,$88, 6,$40,$C6, 0
 fx_gold:  .byte 4,$28,$AA, 4,$1E,$AA, 10,$17,$A8, 8,$17,$A4, 8,$17,$A2, 0
 fx_win:   .byte 7,A4,$A9, 7,C5,$A9, 7,E5,$A9, 18,A4/2,$A9, 10,A4/2,$A4, 0
-fx_die:   .byte 9,E4,$A8, 9,D3/2,$A7, 9,C3/2,$A6, 22,A3,$A5, 14,A3,$A2, 0
+; the funeral dirge: the same descent as before, just stretched out (bigger frame counts,
+; same byte count - the frames field is a free parameter) so it's still playing (voice 4,
+; untouched by music_on/off or ov_load) as town_end() brings up the tombstone.
+fx_die:   .byte 24,E4,$A8, 24,D3/2,$A7, 28,C3/2,$A6, 120,A3,$A4, 0

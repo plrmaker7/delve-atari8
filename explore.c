@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <conio.h>
 #include <ctype.h>
+#include <peekpoke.h>
 #include "delve.h"
 #define WANT_TRAPS
 #pragma code-name ("OV2CODE")
@@ -481,8 +482,15 @@ unsigned char expedition(unsigned char level) {
         res = enter_room();
     }
     if (res == GO_DIED) {
+      unsigned char h, t, rt;
       sayf("You fall. The dungeon claims another.");
       sfx(SFX_DIE);
+      /* GTIA mode 9's whole picture is 16 luminances of COLOR4's hue (712): stepping just
+       * that nibble re-tints the already-drawn dungeon screen red, frame by frame, for free. */
+      for (h = 2; h <= 4; h++) {
+        POKE(712, h << 4);
+        for (t = 0; t < 16; t++) { rt = PEEK(0x14); while (PEEK(0x14) == rt) ; }
+      }
       wait_key();
       return EXP_DIED;
     }

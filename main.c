@@ -417,7 +417,7 @@ void show_map(const char *l1, const char *l2, const char *l3) {
 /* Pictures cached in the banks after the assets: the dungeon screen's panels first (all
  * 120 fit in 11 banks), then portraits (idx 0-3 heroes, then monsters, then the six dragons;
  * the panels use the same numbers, then the room scenes). */
-#define NPORT 112
+#define NPORT 113
 #define PANEL_BANKS ((NPANEL + 10) / 11)
 #define DESC_PER_BANK (0x4000u / DESC_WIDTH)
 #define DESC_BANKS ((NDESC + DESC_PER_BANK - 1) / DESC_PER_BANK)

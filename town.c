@@ -444,8 +444,21 @@ unsigned char town_menu(void) {
 }
 
 void town_end(unsigned char result) {
+  static char line1[40], line3[40];
   hiscore_record(result == EXP_VICTORY ? HI_VICTORY : HI_DIED);
   save_game(0);   /* one life: a fallen hero's tale ends; a legend retires */
+  if (result != EXP_VICTORY) {
+    lb[0] = 0;
+    ls(HERO_NAME[hero.cls]); ls(", level "); ln(level_for_xp()); ls(" "); ls(HERO_CLASS[hero.cls]);
+    strcpy(line1, lb);
+    lb[0] = 0;
+    ls("Deepest "); ln(hero.deepest); ls("  "); lul(hero.xp); ls(" XP  "); lul(hero.gold); ls(" gp");
+    strcpy(line3, lb);
+    lb[0] = 0;
+    gfx_portrait(hero.cls, line1, "The dungeon has claimed another.", line3);
+    cgetc();
+    gfx_end();
+  }
   clrscr();
   lb[0] = 0;
   if (result == EXP_VICTORY) {
