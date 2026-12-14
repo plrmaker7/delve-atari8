@@ -130,9 +130,10 @@ typedef struct {
   unsigned long hoard;
 } Contents;
 extern unsigned char dlevel, cur, prev, start_level;
-/* rule options (town, R): wandering monsters, torches */
-#define RULE_WANDER 1
-#define RULE_TORCH  2
+/* rule options (town, R): wandering monsters, torches, hiding the stairs on the map */
+#define RULE_WANDER   1
+#define RULE_TORCH    2
+#define RULE_NOSTAIRS 4
 extern unsigned char rules;
 #define TORCH_TURNS 6      /* a torch burns 6 turns (an hour) */
 #define TORCHES_START 6    /* a new hero's kit */

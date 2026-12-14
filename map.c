@@ -59,6 +59,7 @@ void draw_map(const char *l1, const char *l2, const char *l3) {
   Room *rm;
   Exit *e;
   gfx_begin_map(l1, l2, l3);
+  gfx_show();   /* the fill below is slow (DGRID^2 cells): show it drawing in, not a blank screen */
 
   /* the level's whole extent, so the map doesn't shift as it fills in */
   for (i = 0; i < room_count; i++) {
@@ -145,6 +146,33 @@ void draw_map(const char *l1, const char *l2, const char *l3) {
       ny = py[n] + DY[e->sd[e->segc - 1]];
       put_cell(nx - x0, ny - y0, QMARK);
     }
+  }
+
+  /* the stairs down, once found (Rules may hide them; the final lair has none to mark) */
+  if (!(rules & RULE_NOSTAIRS) && rooms[stairs_room].visited && !(rc[stairs_room].flags & R_LAIR)) {
+    rm = &rooms[stairs_room];
+    x = rm->x + rm->w / 2;
+    y = rm->y + rm->h / 2;
+    c = stairs_room == cur ? 3 : 1;
+    b[0] = b[1] = PIX(2, 2, c, c);
+    b[2] = b[3] = PIX(c, 2, 2, c);
+    b[4] = b[5] = PIX(c, c, 2, 2);
+    put_cell(x - x0, y - y0, b);
+  }
+
+  /* the ladder up to town: only worth marking on level 1, where it's a landmark separate
+   * from the stairs down (deeper levels' entry room is just wherever the last stairs left you) */
+  if (!(rules & RULE_NOSTAIRS) && dlevel == 1 && rooms[start_room].visited) {
+    rm = &rooms[start_room];
+    x = rm->x + rm->w / 2;
+    y = rm->y + rm->h / 2;
+    c = start_room == cur ? 3 : 1;
+    b[0] = PIX(2, c, c, 2);
+    b[1] = PIX(2, 2, 2, 2);
+    b[2] = b[3] = PIX(2, c, c, 2);
+    b[4] = PIX(2, 2, 2, 2);
+    b[5] = PIX(2, c, c, 2);
+    put_cell(x - x0, y - y0, b);
   }
   gfx_show();
 }

@@ -301,7 +301,8 @@ static void sheet(void) {
   }
   ls("Torches: "); ln(hero.torches); ls("     Deepest level reached: "); ln(hero.deepest);
   line_at(8);
-  ls("Rules: wandering "); ls(rules & RULE_WANDER ? "on" : "off"); ls(", torches "); ls(rules & RULE_TORCH ? "on" : "off");
+  ls("Rules: wander "); ls(rules & RULE_WANDER ? "on" : "off"); ls(" torch "); ls(rules & RULE_TORCH ? "on" : "off");
+  ls(" stairs "); ls(rules & RULE_NOSTAIRS ? "off" : "on");
   line_at(2);
   rule(9);
   rule(21);
@@ -358,16 +359,17 @@ static void rules_menu(void) {
   unsigned char k;
   sayf("Wandering: 1 in 6 when you go back through rooms, rest, or rattle a locked door.");
   sayf("Torches: each burns 6 turns; buy them at Supplies. In the dark: -4 to hit, surprised on 1-4.");
+  sayf("Stairs: whether a level's map marks the stairs down, once you've found them.");
   for (;;) {
     lb[0] = 0;
     ls("Rules: W)andering "); ls(rules & RULE_WANDER ? "ON" : "off"); ls("  T)orches "); ls(rules & RULE_TORCH ? "ON" : "off");
-    ls("  X to leave");
+    ls("  S)tairs "); ls(rules & RULE_NOSTAIRS ? "off" : "ON"); ls("  X to leave");
     prompt(lb);
     lb[0] = 0;
-    k = key("WTX");
+    k = key("WTSX");
     prompt("");
     if (k == 'X') { autosave(); return; }
-    rules ^= k == 'W' ? RULE_WANDER : RULE_TORCH;
+    rules ^= k == 'W' ? RULE_WANDER : k == 'T' ? RULE_TORCH : RULE_NOSTAIRS;
     sheet();
   }
 }
